@@ -1,0 +1,2 @@
+[20:08:52] Animación PRUEBA5_Malta_cerebras: 5.00 s, 150 cuadros
+[20:08:52] ERROR: Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.
