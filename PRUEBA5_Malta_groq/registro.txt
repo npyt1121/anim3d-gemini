@@ -1,0 +1,28 @@
+[22:32:18] Animación PRUEBA5_Malta_groq: 5.00 s, 150 cuadros
+[22:32:19]   groq: 6 modelos disponibles: openai/gpt-oss-120b, allam-2-7b, qwen/qwen3.8-27b, canopylabs/orpheus-v1-english, canopylabs/orpheus-arabic-saudi, openai/gpt-oss-20b
+[22:32:25] Código escrito por groq/openai/gpt-oss-120b (7 s)
+[22:32:37] Vuelta 1: 0 errores, 1 problemas técnicos, 2.32 s/cuadro
+[22:32:37]   · En t=0.3 s el cuadro está vacío o de un solo color (todo liso).
+[22:32:38]   groq/openai/gpt-oss-120b: no sirvió (estado 429, 0 s) Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9e5dkvde1b8bvsnmxhkz57y` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3880, Requested 5011. Please try again in 6.6825s.
+[22:32:38]   groq/openai/gpt-oss-120b: límite por minuto, espero 22 s
+[22:33:07] Corrección escrita por groq/openai/gpt-oss-120b (8 s)
+[22:33:27] Vuelta 2: 0 errores, 1 problemas técnicos, 3.88 s/cuadro
+[22:33:27]   · En t=0.3 s el cuadro está vacío o de un solo color (todo liso).
+[22:33:27]   groq/openai/gpt-oss-120b: no sirvió (estado 429, 0 s) Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9e5dkvde1b8bvsnmxhkz57y` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5338, Requested 5134. Please try again in 18.54s. 
+[22:33:27]   groq/openai/gpt-oss-120b: límite por minuto, espero 22 s
+[22:33:49]   groq/openai/gpt-oss-120b: no sirvió (estado 429, 0 s) Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9e5dkvde1b8bvsnmxhkz57y` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2390, Requested 7899. Please try again in 17.1675s
+[22:33:49]   groq/openai/gpt-oss-120b: límite por minuto, espero 22 s
+[22:34:17] Corrección escrita por groq/openai/gpt-oss-120b (5 s)
+[22:34:37] Vuelta 3: 0 errores, 0 problemas técnicos, 3.75 s/cuadro
+[22:34:37]   gemini: 9 modelos disponibles: gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash, gemini-3.5-flash, gemini-3.1-pro-preview, gemini-3.1-pro-preview-customtools, gemini-3-flash-preview, gemini-2.5-pro, gemini-2.5-flash
+[22:34:37]   gemini/gemini-3.1-pro-preview-customtools: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[22:34:37]   gemini/gemini-3.1-pro-preview: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[22:34:37]   gemini/gemini-2.5-pro: no sirvió (estado 404, 0 s) This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https:/
+[22:35:27] Revisión visual (gemini/gemini-3.8-flash): problemas: La escena está completamente vacía y sin contexto en todos los segundos (0.3 s a 4.6 s): no se ven las masas de tierra de Sicilia ni el norte de África, ni la isla de Malta, ni agua con textura realista, solo un plano azul uniforme sin geografía. Hay que modelar o texturizar el mapa 3D del Mediterráneo central con sus costas y relieve. | En 1.3 s a 4.6 s, los rótulos son casi ilegibles por falta de contraste (texto rojo sobre recuadro gris oscuro). Deben usar texto claro sobre fondo oscuro según la paleta. | En 3.8 s y 4.6 s, el rótulo de '≈ 300 km' está cortado contra el borde superior izquierdo de la pantalla. Hay que reubicarlo dentro del cuadro y asociarlo visualmente a una línea de medida entre los puntos correspondientes.
+[22:35:33] Corrección escrita por groq/openai/gpt-oss-120b (5 s)
+[22:36:09] Vuelta 4: 0 errores, 0 problemas técnicos, 7.45 s/cuadro
+[22:36:15] render 0/150 cuadros (6 s)
+[22:41:24] render 60/150 cuadros (314 s)
+[22:47:21] render 120/150 cuadros (671 s)
+[22:50:58] Render completo: 150 cuadros en 14.8 min (5.000 s de video)
+[22:50:58] Lista
