@@ -1,0 +1,102 @@
+name: render
+
+# Cada vez que video.py sube pedidos nuevos (pedido.json), se hace cada animación pendiente en su propia máquina,
+# todas a la vez. Gemini (o un modelo gratis de OpenRouter) escribe escena.js; acá se renderiza y se sube render.mp4.
+on:
+  push:
+    branches: [main]
+    paths: ['**/pedido.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  listar:
+    runs-on: ubuntu-latest
+    outputs:
+      carpetas: ${{ steps.l.outputs.carpetas }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, json
+          c = [d for d in sorted(os.listdir('.'))
+               if os.path.isfile(os.path.join(d, 'pedido.json'))
+               and not os.path.exists(os.path.join(d, 'listo.txt'))
+               and not os.path.exists(os.path.join(d, 'error.txt'))]
+          print('carpetas=' + json.dumps(c))
+          EOF
+
+  render:
+    needs: listar
+    if: needs.listar.outputs.carpetas != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        carpeta: ${{ fromJSON(needs.listar.outputs.carpetas) }}
+    concurrency:
+      group: render-${{ matrix.carpeta }}
+      cancel-in-progress: false
+    env:
+      CARPETA: ${{ matrix.carpeta }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ver si ya está hecha
+        id: ver
+        run: |
+          git pull -q --rebase origin main || true
+          if [ -f "$CARPETA/listo.txt" ] || [ -f "$CARPETA/error.txt" ] || [ ! -f "$CARPETA/pedido.json" ]; then
+            echo "hecho=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.ver.outputs.hecho != '1'
+        with:
+          node-version: 20
+
+      - uses: actions/cache@v4
+        if: steps.ver.outputs.hecho != '1'
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('trabajador/package.json') }}
+
+      - name: Instalar
+        if: steps.ver.outputs.hecho != '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          cd trabajador && npm install --no-audit --no-fund --loglevel=error
+          npx playwright install --with-deps chromium
+
+      - name: Escribir y renderizar
+        if: steps.ver.outputs.hecho != '1'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node trabajador/hacer.mjs "$CARPETA"
+
+      - name: Subir el resultado
+        if: always() && steps.ver.outputs.hecho != '1'
+        run: |
+          if [ ! -f "$CARPETA/listo.txt" ] && [ ! -f "$CARPETA/error.txt" ]; then
+            echo "El trabajador se cortó sin terminar (ver el registro de GitHub Actions, run ${GITHUB_RUN_ID})." > "$CARPETA/error.txt"
+          fi
+          git config user.name "anim3d-gemini"
+          git config user.email "actions@users.noreply.github.com"
+          for f in render.mp4 escena.js listo.txt error.txt registro.txt; do
+            [ -f "$CARPETA/$f" ] && git add "$CARPETA/$f"
+          done
+          git commit -q -m "render $CARPETA" || exit 0
+          for i in 1 2 3 4 5 6; do
+            git push -q origin HEAD:main && exit 0
+            sleep $((RANDOM % 10 + 3))
+            git pull -q --rebase origin main
+          done
+          exit 1
