@@ -1,0 +1,138 @@
+{
+ "video": "The Great Siege of Malta When Knights Held Against an Empire_498fb359",
+ "escena": 32,
+ "duracion": 10.833,
+ "fps": 30,
+ "ancho": 1920,
+ "alto": 1080,
+ "idioma_rotulos": "English",
+ "que_mostrar": "Vista aérea alejada del Mediterráneo central: Sicilia arriba a la izquierda, Malta como una roca pequeña en el estrecho entre Sicilia y el norte de África, y el mar de fondo. La cámara baja hacia la isla y se marcan las distancias en kilómetros; luego se traza la ruta marítima entre el Mediterráneo oriental y el occidental, que pasa justo por Malta.",
+ "tramo": "[escena 32 | 0.00–3.25 s] Look at the map. Malta sits right in the narrow gap\n   palabras: 0.00 Look · 0.32 at · 0.51 the · 0.76 map. · 1.08 Malta · 1.47 sits · 1.78 right · 2.17 in · 2.36 the · 2.61 narrow · 3.06 gap\n[escena 33 | 3.25–5.64 s] between Sicily and North Africa.\n   palabras: 3.25 between · 3.85 Sicily · 4.37 and · 4.67 North · 5.11 Africa.\n[escena 34 | 5.64–8.26 s] Whoever holds it controls the sea route between\n   palabras: 5.64 Whoever · 6.08 holds · 6.42 it · 6.59 controls · 7.09 the · 7.31 sea · 7.53 route · 7.87 between\n[escena 35 | 8.26–10.83 s] the eastern and western Mediterranean.\n   palabras: 8.26 the · 8.53 eastern · 9.07 and · 9.34 western · 9.88 Mediterranean.",
+ "palabras": [
+  [
+   0.0,
+   "Look"
+  ],
+  [
+   0.32,
+   "at"
+  ],
+  [
+   0.51,
+   "the"
+  ],
+  [
+   0.76,
+   "map."
+  ],
+  [
+   1.08,
+   "Malta"
+  ],
+  [
+   1.47,
+   "sits"
+  ],
+  [
+   1.78,
+   "right"
+  ],
+  [
+   2.17,
+   "in"
+  ],
+  [
+   2.36,
+   "the"
+  ],
+  [
+   2.61,
+   "narrow"
+  ],
+  [
+   3.06,
+   "gap"
+  ],
+  [
+   3.25,
+   "between"
+  ],
+  [
+   3.85,
+   "Sicily"
+  ],
+  [
+   4.37,
+   "and"
+  ],
+  [
+   4.67,
+   "North"
+  ],
+  [
+   5.11,
+   "Africa."
+  ],
+  [
+   5.64,
+   "Whoever"
+  ],
+  [
+   6.08,
+   "holds"
+  ],
+  [
+   6.42,
+   "it"
+  ],
+  [
+   6.59,
+   "controls"
+  ],
+  [
+   7.09,
+   "the"
+  ],
+  [
+   7.31,
+   "sea"
+  ],
+  [
+   7.53,
+   "route"
+  ],
+  [
+   7.87,
+   "between"
+  ],
+  [
+   8.26,
+   "the"
+  ],
+  [
+   8.53,
+   "eastern"
+  ],
+  [
+   9.07,
+   "and"
+  ],
+  [
+   9.34,
+   "western"
+  ],
+  [
+   9.88,
+   "Mediterranean."
+  ]
+ ],
+ "paleta": {
+  "oscuro": true,
+  "texto": "#f4f4f4",
+  "texto_2": "#aaacb4",
+  "acento": "#d72d2d",
+  "texto_sobre_acento": "#ffffff"
+ },
+ "salida": "render.mp4",
+ "listo": "listo.txt"
+}
