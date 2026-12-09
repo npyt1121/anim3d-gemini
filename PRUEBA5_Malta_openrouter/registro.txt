@@ -1,0 +1,2 @@
+[19:48:11] Animación PRUEBA5_Malta_openrouter: 5.00 s, 150 cuadros
+[19:48:12] ERROR: Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.
