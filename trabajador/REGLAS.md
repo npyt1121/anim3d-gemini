@@ -46,6 +46,9 @@ export async function crear(ctx) {
   post-procesado pesado.
 
 ## Cómo tiene que verse (estilo "maqueta realista" del canal)
+- Mar y lagos: siempre con `ayuda.agua` (no un plano propio con materiales brillantes: deja manchas blancas del sol).
+- Tierra: nunca polígonos planos de un color. Usá `ayuda.terreno` o geometría con `ayuda.material` (pasto, roca,
+  tierra, arena) y algo de relieve.
 - Escala real en metros: alturas, distancias y tamaños correctos. Las comparaciones tienen que ser verdaderas.
 - Escena completa con contexto (terreno, agua, construcciones alrededor, vegetación simple), nunca objetos sueltos en
   un piso vacío. Formas simples bien iluminadas antes que formas complicadas que se ven mal.

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { preguntar, extraerCodigo, extraerJSON } from './ia.mjs';
+import { preguntar, extraerCodigo, extraerJSON, alRegistrar } from './ia.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..');
@@ -18,7 +18,7 @@ if (!DIR.startsWith(RAIZ + path.sep) || !fs.existsSync(path.join(DIR, 'pedido.js
 }
 
 const VUELTAS_MAX = 6;          // versiones del código como máximo (errores técnicos + correcciones por lo que se ve)
-const REVISIONES_MAX = 3;       // vueltas de corrección por lo que se ve en los cuadros
+const REVISIONES_MAX = 1;       // vueltas de corrección por lo que se ve en los cuadros (más vueltas casi no mejoraban)
 const MIN_RENDER_MAX = 80;      // si el render completo estimado pasa de esto, se pide simplificar
 
 const datos = JSON.parse(fs.readFileSync(path.join(DIR, 'pedido.json'), 'utf8').replace(/^﻿/, ''));
@@ -33,6 +33,10 @@ const DE_CLAUDE = fs.existsSync(path.join(DIR, 'para_claude.txt'));
 const registro = [];
 const log = (s) => { const l = `[${new Date().toISOString().slice(11, 19)}] ${s}`; console.log(l); registro.push(l); };
 const guardarRegistro = () => fs.writeFileSync(path.join(DIR, 'registro.txt'), registro.join('\n') + '\n');
+alRegistrar(log);
+// ia.txt en la carpeta = usar solo esas IA para escribir (para comparar), ej. "nvidia" o "zhipu,cerebras"
+const SOLO = fs.existsSync(path.join(DIR, 'ia.txt'))
+  ? fs.readFileSync(path.join(DIR, 'ia.txt'), 'utf8').split(/[,\s]+/).filter(Boolean) : [];
 const fallar = (causa) => {
   log('ERROR: ' + causa);
   fs.writeFileSync(path.join(DIR, 'error.txt'), causa.trim().slice(0, 1500) + '\n');
@@ -137,28 +141,28 @@ function textoPedido() {
 }
 
 async function escribirPrimera() {
-  const r = await preguntar(REGLAS, `${textoPedido()}\n\nEscribí escena.js.`);
+  const r = await preguntar(REGLAS, `${textoPedido()}\n\nEscribí escena.js.`, [], { solo: SOLO });
   if (!r) return null;
-  log(`Código escrito por ${r.modelo}`);
+  log(`Código escrito por ${r.modelo} (${r.segundos.toFixed(0)} s)`);
   return extraerCodigo(r.texto);
 }
 
-async function corregir(codigo, problemas, imgs = []) {
+// La corrección la escribe la mejor IA de código (no hace falta que vea: el revisor ya describió lo que se ve mal).
+async function corregir(codigo, problemas) {
   const texto = `${textoPedido()}\n\nCÓDIGO ACTUAL de escena.js:\n\`\`\`javascript\n${codigo}\`\`\`\n\n` +
     `PROBLEMAS A CORREGIR:\n${problemas.map((p) => '- ' + p).join('\n')}\n\n` +
-    (imgs.length ? `Te adjunto cuadros de la versión actual (en orden: ${imgs.map((i) => i.t.toFixed(1) + ' s').join(', ')}).\n` : '') +
     (DE_CLAUDE ? 'Este código lo escribió otro modelo con mucho cuidado: corregí SOLO esos errores técnicos, con el cambio ' +
       'mínimo, sin cambiar la escena, la cámara, los tiempos ni los rótulos. ' : 'Corregí esos problemas sin romper lo que está bien. ') +
     'Devolvé el archivo escena.js COMPLETO.';
-  const r = await preguntar(REGLAS, texto, imgs.map((i) => i.b64));
+  const r = await preguntar(REGLAS, texto, [], { solo: SOLO });
   if (!r) return null;
-  log(`Corrección escrita por ${r.modelo}`);
+  log(`Corrección escrita por ${r.modelo} (${r.segundos.toFixed(0)} s)`);
   return extraerCodigo(r.texto);
 }
 
 async function revisar(imgs) {
   const texto = `${textoPedido()}\n\nCuadros adjuntos, en orden: ${imgs.map((i) => i.t.toFixed(1) + ' s').join(', ')}.`;
-  const r = await preguntar(SISTEMA_REVISAR, texto, imgs.map((i) => i.b64), { conImagenes: true });
+  const r = await preguntar(SISTEMA_REVISAR, texto, imgs.map((i) => i.b64));
   if (!r) { log('Revisión visual: ninguna IA con visión disponible; se acepta lo técnico'); return { ok: true, problemas: [] }; }
   const j = extraerJSON(r.texto) || { ok: true, problemas: [] };
   log(`Revisión visual (${r.modelo}): ${j.ok ? 'bien' : 'problemas: ' + (j.problemas || []).join(' | ')}`);
@@ -201,7 +205,7 @@ try {
   }
   if (codigo) log('Ya había un escena.js: se parte de ese');
   else codigo = await escribirPrimera();
-  if (!codigo) fallar('Ninguna IA gratis respondió (Gemini y OpenRouter sin cupo o sin clave). Ver registro.txt.');
+  if (!codigo) fallar('Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.');
   let revisiones = 0, ultimoBueno = null;
   for (let vuelta = 1; vuelta <= VUELTAS_MAX; vuelta++) {
     fs.writeFileSync(path.join(DIR, 'escena.js'), codigo);
@@ -224,7 +228,7 @@ try {
       problemas = rv.problemas;
     }
     if (vuelta === VUELTAS_MAX) break;
-    const nuevo = await corregir(codigo, problemas, p.errores.length ? [] : p.imgs);
+    const nuevo = await corregir(codigo, problemas);
     if (!nuevo) { log('Ninguna IA respondió para corregir: se sigue con lo que hay'); break; }
     codigo = nuevo;
   }

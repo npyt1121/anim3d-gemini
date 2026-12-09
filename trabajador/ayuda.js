@@ -76,12 +76,12 @@ export function textura(tipo = 'piedra', { repetir = 1, tam = 512, semilla = 7 }
       n = enJunta ? 0.12 : n * 0.65 + tono;
       alto = enJunta ? 0 : 0.6 + n * 0.4 - (tipo === 'tejas' ? by * 0.3 : 0);
     } else if (tipo === 'madera') {
-      const veta = Math.sin((x / tam * 40) + fbm(u * 0.5, v * 3, semilla, 4, per) * 8) * 0.5 + 0.5;
+      const veta = Math.sin((x / tam * Math.PI * 2 * 6) +fbm(u, v * 3, semilla, 4, per) * 8) * 0.5 + 0.5;
       n = veta * 0.6 + n * 0.4; alto = n;
     } else if (tipo === 'pasto') {
       n = n * 0.7 + hash(x, y, semilla) * 0.3; alto = n;
     } else if (tipo === 'agua') {
-      n = fbm(u * 1.5, v * 0.6, semilla, 4, per); alto = n;
+      n = fbm(u * 2, v, semilla, 4, per); alto = n;          // múltiplos enteros: se repite sin costuras
     }
     const i = (y * tam + x) * 4, k = Math.min(Math.max(n, 0), 1);
     for (let ch = 0; ch < 3; ch++) img.data[i + ch] = pal[0][ch] + (pal[1][ch] - pal[0][ch]) * k;
@@ -138,8 +138,8 @@ export function cielo(scene, renderer, { elevacion = 35, azimut = 140, turbidez 
 
 /** Agua simple (plano grande con textura de agua y brillo). */
 export function agua(scene, { tam = 20000, y = 0, repetir = 400 } = {}) {
-  const m = material('agua', { repetir, extra: { transparent: false } });
-  m.roughness = 0.12; m.metalness = 0.1;
+  const m = material('agua', { repetir, relieve: 0.6, extra: { transparent: false } });
+  m.roughness = 0.32; m.metalness = 0.0; m.envMapIntensity = 0.55;   // sin el manchón blanco del sol reflejado
   const p = new THREE.Mesh(new THREE.PlaneGeometry(tam, tam), m);
   p.rotation.x = -Math.PI / 2; p.position.y = y; p.receiveShadow = true; scene.add(p);
   return p;
@@ -175,7 +175,12 @@ export function rotulo(g, texto, x, y, { fuente = 'sans-serif', tam = 56, color 
   g.save(); g.globalAlpha = Math.min(opacidad, 1);
   g.font = `${Math.round(tam)}px "${fuente}", sans-serif`; g.textBaseline = 'middle'; g.textAlign = alinear;
   const w = g.measureText(texto).width, pad = tam * margen;
-  const x0 = alinear === 'center' ? x - w / 2 : alinear === 'right' ? x - w : x;
+  let x0 = alinear === 'center' ? x - w / 2 : alinear === 'right' ? x - w : x;
+  // nunca cortado por el borde: si no entra, se corre hacia adentro (60 px de margen)
+  const W = g.canvas.width, H = g.canvas.height, m = 60;
+  const corr = Math.max(m + pad - x0, 0) - Math.max(x0 + w + pad - (W - m), 0);
+  x0 += corr; x += corr;
+  y = Math.min(Math.max(y, m + tam * 0.62 + pad), H - m - tam * 0.62 - pad);
   if (fondo) { g.fillStyle = fondo; redondeado(g, x0 - pad, y - tam * 0.62 - pad * 0.4, w + pad * 2, tam * 1.24 + pad * 0.8, tam * 0.18); g.fill(); }
   g.fillStyle = color; g.fillText(texto, x, y + tam * 0.04);
   g.restore();

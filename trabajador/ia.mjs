@@ -1,14 +1,57 @@
-// Modelos gratis: Gemini (Google AI Studio, clave gratis) primero; si no responde o se queda sin cupo, OpenRouter
-// (solo modelos ":free"). Los modelos se eligen solos de la lista que da cada servicio, así no hay que tocar nada
-// cuando salen versiones nuevas. Se pueden forzar con las variables GEMINI_MODELOS / OPENROUTER_MODELOS (separados por coma).
+// IA gratis, ordenadas de MAYOR a MENOR calidad para escribir código 3D. Se pide a la primera; si no responde, se
+// queda sin cupo o no tiene clave, se pasa sola a la siguiente. Cada servicio necesita su clave (secreto de GitHub);
+// el que no tiene clave se salta. Los modelos se buscan en la lista que da cada servicio, así no hay que tocar nada
+// cuando salen versiones nuevas.
+//
+// Variables opcionales:
+//   ORDEN_IA      = orden propio de los niveles, por nombre (ej. "nvidia-top,gemini-pro,cerebras")
+//   SOLO_IA       = usar solo esos niveles (para comparar, ej. "zhipu")   (también: archivo ia.txt en la carpeta)
+//   <SERVICIO>_MODELOS = forzar modelos de un servicio (ej. NVIDIA_MODELOS="qwen/qwen3-coder-480b-a35b-instruct")
 
-const GKEY = process.env.GEMINI_API_KEY || '';
-const OKEY = process.env.OPENROUTER_API_KEY || '';
-const GBASE = 'https://generativelanguage.googleapis.com/v1beta';
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-const agotados = new Set();          // modelos que dijeron "sin cupo" en esta corrida
+let registrar = (s) => console.log(s);
+export function alRegistrar(fn) { registrar = fn; }
 
-async function pedirJSON(url, opciones = {}, timeoutMs = 600000) {
+const ESPERA_MAX_RESPUESTA = 240000;   // una IA que tarda más de 4 min en contestar se deja y se pasa a la siguiente
+const agotados = new Set();             // "servicio/modelo" que dijeron "sin cupo" en esta corrida
+
+// ── servicios (todos con la API estilo OpenAI salvo Gemini) ──
+const SERVICIOS = {
+  gemini: { clave: 'GEMINI_API_KEY', tipo: 'gemini', base: 'https://generativelanguage.googleapis.com/v1beta' },
+  nvidia: { clave: 'NVIDIA_API_KEY', base: 'https://integrate.api.nvidia.com/v1' },
+  cerebras: { clave: 'CEREBRAS_API_KEY', base: 'https://api.cerebras.ai/v1' },
+  groq: { clave: 'GROQ_API_KEY', base: 'https://api.groq.com/openai/v1' },
+  zhipu: { clave: 'ZHIPU_API_KEY', base: process.env.ZHIPU_BASE || 'https://api.z.ai/api/paas/v4',
+    fijos: ['glm-4.7-flash', 'glm-4.6-flash', 'glm-4.5-flash', 'glm-4-flash-250414', 'glm-4-flash'],
+    fijosVision: ['glm-4.6v-flash', 'glm-4.5v-flash', 'glm-4.1v-thinking-flash', 'glm-4v-flash'] },
+  mistral: { clave: 'MISTRAL_API_KEY', base: 'https://api.mistral.ai/v1' },
+  openrouter: { clave: 'OPENROUTER_API_KEY', base: 'https://openrouter.ai/api/v1', soloGratis: true },
+};
+
+// Niveles para ESCRIBIR código, de mayor a menor calidad (estimada). Cada nivel = un servicio + qué modelos sirven.
+const NIVELES = [
+  { nombre: 'nvidia-top', servicio: 'nvidia', modelos: [/qwen3-coder-480b/i, /deepseek-v3\.[1-9]|deepseek-v[4-9]/i, /kimi-k2/i, /qwen3-coder/i, /deepseek/i] },
+  { nombre: 'gemini-pro', servicio: 'gemini', modelos: [/-pro/] },
+  { nombre: 'groq-top', servicio: 'groq', modelos: [/kimi-k2/i, /qwen3-coder|qwen-?3-?235/i, /gpt-oss-120b/i] },
+  { nombre: 'cerebras', servicio: 'cerebras', modelos: [/qwen-?3-coder/i, /qwen-?3-235/i, /glm/i, /gpt-oss-120b/i, /llama-?4|llama-3\.3-70b/i] },
+  { nombre: 'openrouter-top', servicio: 'openrouter', modelos: [/qwen3-coder/i, /deepseek.*(v3|chat|r1)/i, /kimi-k2/i] },
+  { nombre: 'gemini-flash', servicio: 'gemini', modelos: [/-flash/] },
+  { nombre: 'zhipu', servicio: 'zhipu', modelos: [/glm.*flash/i] },          // solo los gratis (flash)
+  { nombre: 'mistral', servicio: 'mistral', modelos: [/devstral/i, /codestral/i, /mistral-large/i, /mistral-medium/i] },
+  { nombre: 'nvidia-resto', servicio: 'nvidia', modelos: [/llama-3\.[13]-(70|405)b|llama-4|nemotron.*(super|ultra)/i] },
+  { nombre: 'openrouter-resto', servicio: 'openrouter', modelos: [/glm|gpt-oss|qwen|llama/i] },
+];
+// Niveles para REVISAR cuadros (tienen que ver imágenes), de mayor a menor calidad.
+const NIVELES_VISION = [
+  { nombre: 'gemini-pro', servicio: 'gemini', modelos: [/-pro/] },
+  { nombre: 'gemini-flash', servicio: 'gemini', modelos: [/-flash/] },
+  { nombre: 'zhipu-vision', servicio: 'zhipu', vision: true, modelos: [/\dv.*flash/i] },
+  { nombre: 'nvidia-vision', servicio: 'nvidia', modelos: [/llama-4-maverick|llama-3\.2-90b-vision|qwen.*vl|nemotron.*vl/i] },
+  { nombre: 'mistral-vision', servicio: 'mistral', modelos: [/pixtral-large|mistral-medium|mistral-small/i] },
+  { nombre: 'groq-vision', servicio: 'groq', modelos: [/llama-4-(maverick|scout)/i] },
+];
+
+async function pedirJSON(url, opciones = {}, timeoutMs = ESPERA_MAX_RESPUESTA) {
   const ctl = new AbortController();
   const tm = setTimeout(() => ctl.abort(), timeoutMs);
   try {
@@ -17,113 +60,123 @@ async function pedirJSON(url, opciones = {}, timeoutMs = 600000) {
     let j = null;
     try { j = JSON.parse(texto); } catch { /* */ }
     return { estado: r.status, j, texto };
+  } catch (e) {
+    return { estado: e.name === 'AbortError' ? 408 : 0, j: null, texto: e.name === 'AbortError' ? `sin respuesta en ${timeoutMs / 1000} s` : e.message };
   } finally { clearTimeout(tm); }
 }
 
-// ── Gemini ──
-let _gModelos = null;
-async function modelosGemini() {
-  if (_gModelos) return _gModelos;
-  if (process.env.GEMINI_MODELOS) return (_gModelos = process.env.GEMINI_MODELOS.split(',').map((s) => s.trim()).filter(Boolean));
-  if (!GKEY) return (_gModelos = []);
-  const r = await pedirJSON(`${GBASE}/models?pageSize=200`, { headers: { 'x-goog-api-key': GKEY } }, 60000);
-  const lista = (r.j?.models || [])
-    .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
-    .map((m) => m.name.replace(/^models\//, ''))
-    .filter((n) => /^gemini-\d+(\.\d+)?-(pro|flash)(-preview[\w-]*|-latest|-exp[\w-]*)?$/.test(n))
-    .filter((n) => !/lite|tts|image|live|audio|embedding|thinking|nano/.test(n));
-  const ver = (n) => parseFloat(n.match(/^gemini-(\d+(?:\.\d+)?)/)[1]);
-  const pro = (n) => (n.includes('-pro') ? 1 : 0);
-  const estable = (n) => (/preview|exp/.test(n) ? 0 : 1);
-  lista.sort((a, b) => ver(b) - ver(a) || pro(b) - pro(a) || estable(b) - estable(a));
-  _gModelos = lista.length ? lista : ['gemini-2.5-pro', 'gemini-2.5-flash'];
-  console.log('Gemini: modelos en orden de preferencia:', _gModelos.join(', '));
-  return _gModelos;
+const clave = (s) => process.env[SERVICIOS[s].clave] || '';
+
+// ── lista de modelos de cada servicio ──
+const _modelos = {};
+async function modelosDe(s) {
+  if (_modelos[s]) return _modelos[s];
+  const sv = SERVICIOS[s];
+  const forzados = process.env[`${s.toUpperCase()}_MODELOS`];
+  if (forzados) return (_modelos[s] = forzados.split(',').map((x) => x.trim()).filter(Boolean));
+  let lista = [];
+  if (sv.tipo === 'gemini') {
+    const r = await pedirJSON(`${sv.base}/models?pageSize=200`, { headers: { 'x-goog-api-key': clave(s) } }, 60000);
+    lista = (r.j?.models || []).filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => m.name.replace(/^models\//, ''))
+      .filter((n) => /^gemini-\d+(\.\d+)?-(pro|flash)(-preview[\w-]*|-latest|-exp[\w-]*)?$/.test(n))
+      .filter((n) => !/lite|tts|image|live|audio|embedding|thinking|nano/.test(n));
+    const ver = (n) => parseFloat(n.match(/^gemini-(\d+(?:\.\d+)?)/)[1]);
+    lista.sort((a, b) => ver(b) - ver(a) || (/preview|exp/.test(a) ? 1 : 0) - (/preview|exp/.test(b) ? 1 : 0));
+  } else {
+    const r = await pedirJSON(`${sv.base}/models`, { headers: { authorization: `Bearer ${clave(s)}` } }, 60000);
+    lista = (r.j?.data || r.j?.models || []).map((m) => m.id || m.name).filter(Boolean);
+    if (sv.soloGratis) lista = lista.filter((id) => id.endsWith(':free'));
+    lista = lista.filter((id) => !/embed|rerank|whisper|tts|guard|safety|moderation|reward|retriev|parse|ocr/i.test(id));
+  }
+  if (!lista.length && sv.fijos) lista = [...sv.fijos, ...(sv.fijosVision || [])];
+  _modelos[s] = lista;
+  return lista;
 }
 
-async function gemini(modelo, sistema, texto, imagenes = []) {
-  const partes = [{ text: texto }];
-  for (const b64 of imagenes) partes.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
-  const cuerpo = {
-    systemInstruction: { parts: [{ text: sistema }] },
-    contents: [{ role: 'user', parts: partes }],
-    generationConfig: { temperature: 0.4, maxOutputTokens: 60000 },
-  };
-  return pedirJSON(`${GBASE}/models/${modelo}:generateContent`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': GKEY }, body: JSON.stringify(cuerpo),
-  });
+/** Modelos de un nivel, en el orden de preferencia de sus patrones (más nuevos primero dentro de cada patrón). */
+async function modelosDeNivel(nv) {
+  if (!clave(nv.servicio)) return [];
+  let lista = await modelosDe(nv.servicio);
+  const sv = SERVICIOS[nv.servicio];
+  if (nv.vision) lista = [...new Set([...lista.filter((m) => /\dv/i.test(m)), ...(sv.fijosVision || [])])];
+  const out = [];
+  for (const re of nv.modelos) {
+    const ms = lista.filter((m) => re.test(m) && !out.includes(m)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
+    out.push(...ms);
+  }
+  return out.slice(0, 4);
 }
 
-// ── OpenRouter ──
-let _oModelos = null;
-async function modelosOpenRouter() {
-  if (_oModelos) return _oModelos;
-  if (process.env.OPENROUTER_MODELOS) return (_oModelos = process.env.OPENROUTER_MODELOS.split(',').map((s) => s.trim()).filter(Boolean));
-  if (!OKEY) return (_oModelos = []);
-  const r = await pedirJSON('https://openrouter.ai/api/v1/models', {}, 60000);
-  const gratis = (r.j?.data || []).filter((m) => m.id.endsWith(':free') && (m.context_length || 0) >= 32000);
-  const pref = [/qwen.*coder/i, /deepseek.*(v3|chat|r1)/i, /kimi|moonshot/i, /glm/i, /gpt-oss/i, /qwen/i, /llama/i];
-  const rango = (id) => { const k = pref.findIndex((re) => re.test(id)); return k < 0 ? 99 : k; };
-  _oModelos = gratis.map((m) => m.id).sort((a, b) => rango(a) - rango(b)).slice(0, 6);
-  console.log('OpenRouter: modelos gratis en orden:', _oModelos.join(', ') || '(ninguno)');
-  return _oModelos;
-}
-
-async function openrouter(modelo, sistema, texto, imagenes = []) {
+// ── llamadas ──
+async function llamar(servicio, modelo, sistema, texto, imagenes) {
+  const sv = SERVICIOS[servicio];
+  if (sv.tipo === 'gemini') {
+    const partes = [{ text: texto }, ...imagenes.map((b) => ({ inline_data: { mime_type: 'image/jpeg', data: b } }))];
+    const r = await pedirJSON(`${sv.base}/models/${modelo}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': clave(servicio) },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: [{ role: 'user', parts: partes }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 60000 } }),
+    });
+    r.salida = (r.j?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
+    r.msg = r.j?.error?.message;
+    return r;
+  }
   const contenido = imagenes.length
     ? [{ type: 'text', text: texto }, ...imagenes.map((b) => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b}` } }))]
     : texto;
-  return pedirJSON('https://openrouter.ai/api/v1/chat/completions', {
+  const r = await pedirJSON(`${sv.base}/chat/completions`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${OKEY}`, 'X-Title': 'anim3d-gemini' },
-    body: JSON.stringify({ model: modelo, temperature: 0.4, max_tokens: 24000,
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${clave(servicio)}`, 'X-Title': 'anim3d-gemini' },
+    body: JSON.stringify({ model: modelo, temperature: 0.4, max_tokens: servicio === 'groq' || servicio === 'cerebras' ? 16000 : 24000,
       messages: [{ role: 'system', content: sistema }, { role: 'user', content: contenido }] }),
   });
+  const c = r.j?.choices?.[0]?.message?.content;
+  r.salida = (Array.isArray(c) ? c.map((x) => x.text || '').join('') : c || '').replace(/<think>[\s\S]*?<\/think>/g, '');
+  r.msg = r.j?.error?.message || (typeof r.j?.error === 'string' ? r.j.error : r.j?.detail);
+  return r;
+}
+
+function niveles(lista, extra = []) {
+  let ns = lista;
+  if (process.env.ORDEN_IA) {
+    const orden = process.env.ORDEN_IA.split(',').map((x) => x.trim());
+    ns = [...orden.map((o) => lista.find((n) => n.nombre === o)).filter(Boolean), ...lista.filter((n) => !orden.includes(n.nombre))];
+  }
+  const solo = [...(process.env.SOLO_IA || '').split(','), ...extra].map((x) => x.trim()).filter(Boolean);
+  if (solo.length) ns = ns.filter((n) => solo.some((s) => n.nombre === s || n.servicio === s));
+  return ns;
 }
 
 /**
- * Pide un texto a la primera IA gratis que responda. imagenes = JPEG en base64 (solo con Gemini).
- * conImagenes=true: si hay imágenes y Gemini no responde, devuelve null en vez de ir a OpenRouter sin verlas.
- * Devuelve { texto, modelo } o null.
+ * Pide un texto a la mejor IA gratis disponible. imagenes = JPEG en base64 → solo se usan IA que ven imágenes.
+ * solo = lista de niveles o servicios permitidos (para comparar). Devuelve { texto, modelo, segundos } o null.
  */
-export async function preguntar(sistema, texto, imagenes = [], { conImagenes = false } = {}) {
-  for (const m of await modelosGemini()) {
-    if (agotados.has(m)) continue;
-    for (let intento = 0; intento < 3; intento++) {
-      let r;
-      try { r = await gemini(m, sistema, texto, imagenes); } catch (e) { console.log(`Gemini ${m}: ${e.message}`); break; }
-      const salida = (r.j?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
-      if (r.estado === 200 && salida.trim()) return { texto: salida, modelo: `gemini/${m}` };
-      const msg = (r.j?.error?.message || r.texto || '').slice(0, 300);
-      console.log(`Gemini ${m}: estado ${r.estado} ${msg}`);
-      if (r.estado === 429) {
-        if (/per.?day|daily|PerDay/i.test(msg) || intento === 2) { agotados.add(m); break; }
-        const s = Number((msg.match(/retry in ([\d.]+)s/i) || [])[1] || 40);
-        await dormir(Math.min(s + 2, 90) * 1000);
-        continue;
+export async function preguntar(sistema, texto, imagenes = [], { solo = [] } = {}) {
+  const lista = niveles(imagenes.length ? NIVELES_VISION : NIVELES, imagenes.length ? [] : solo);
+  for (const nv of lista) {
+    for (const m of await modelosDeNivel(nv)) {
+      const id = `${nv.servicio}/${m}`;
+      if (agotados.has(id)) continue;
+      for (let intento = 0; intento < 3; intento++) {
+        const t0 = Date.now();
+        const r = await llamar(nv.servicio, m, sistema, texto, imagenes);
+        const seg = (Date.now() - t0) / 1000;
+        if (r.estado === 200 && r.salida.trim()) return { texto: r.salida, modelo: id, segundos: seg };
+        const msg = String(r.msg || r.texto || '').replace(/\s+/g, ' ').slice(0, 220);
+        registrar(`  ${id}: no sirvió (estado ${r.estado}, ${seg.toFixed(0)} s) ${msg}`);
+        if (r.estado === 429) {
+          if (/per.?day|daily|PerDay|quota|insufficient|balance/i.test(msg) || intento === 2) { agotados.add(id); break; }
+          const s = Math.min(Number((msg.match(/retry in ([\d.]+)s/i) || [])[1] || 20) + 2, 45);
+          registrar(`  ${id}: límite por minuto, espero ${s.toFixed(0)} s`);
+          await dormir(s * 1000);
+          continue;
+        }
+        if ((r.estado >= 500 || r.estado === 0) && intento < 1) { await dormir(8000); continue; }
+        if (r.estado === 200 && intento < 1) continue;     // respondió vacío: un intento más
+        if (r.estado === 408) agotados.add(id);             // muy lenta: no se le vuelve a pedir en esta corrida
+        break;                                              // 400/401/403/404 u otro: siguiente modelo
       }
-      if (r.estado >= 500 && intento < 2) { await dormir(15000); continue; }
-      if (r.estado === 200) {        // respondió vacío (corte por largo o por filtro): otro intento
-        if (intento < 1) continue;
-      }
-      break;                         // 400/403/404 u otro: siguiente modelo
-    }
-  }
-  if (imagenes.length && conImagenes) return null;
-  for (const m of await modelosOpenRouter()) {
-    if (agotados.has(m)) continue;
-    for (let intento = 0; intento < 2; intento++) {
-      let r;
-      try { r = await openrouter(m, sistema, texto, []); } catch (e) { console.log(`OpenRouter ${m}: ${e.message}`); break; }
-      const salida = r.j?.choices?.[0]?.message?.content || '';
-      if (r.estado === 200 && salida.trim()) return { texto: salida, modelo: `openrouter/${m}` };
-      const msg = (r.j?.error?.message || r.texto || '').slice(0, 300);
-      console.log(`OpenRouter ${m}: estado ${r.estado} ${msg}`);
-      if (r.estado === 429) {
-        if (intento === 1) { agotados.add(m); break; }
-        await dormir(30000); continue;
-      }
-      break;
     }
   }
   return null;
