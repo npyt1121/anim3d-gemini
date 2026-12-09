@@ -1,0 +1,18 @@
+[19:48:11] Animación PRUEBA5_Malta_gemini: 5.00 s, 150 cuadros
+[19:48:11]   gemini/gemini-3.1-pro-preview-customtools: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[19:48:11]   gemini/gemini-3.1-pro-preview: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[19:48:11]   gemini/gemini-2.5-pro: no sirvió (estado 404, 0 s) This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https:/
+[19:52:11]   gemini/gemini-3.8-flash: no sirvió (estado 408, 240 s) sin respuesta en 240 s
+[19:52:11]   gemini/gemini-3.7-flash: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[19:52:38] Código escrito por gemini/gemini-3.6-flash (27 s)
+[19:52:46] Vuelta 1: 0 errores, 0 problemas técnicos, 1.60 s/cuadro
+[19:52:46]   gemini/gemini-2.5-pro: no sirvió (estado 404, 0 s) This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https:/
+[19:52:54] Revisión visual (gemini/gemini-3.6-flash): problemas: Falta de realismo y contexto geográfico (0.3s a 4.6s): Sicilia es un rectángulo verde básico con un cono y Malta es un bloque prisma blanco plano, sin texturas ni topografía real, incumpliendo el estilo de maqueta realista. | En 3.8s y 4.6s, el rótulo de medida '≈ 93 km' está cortado en el borde superior izquierdo y no muestra la línea que conecta los puntos medidos. | No se llega a apreciar ni encuadrar el Norte de África para mostrar a Malta ubicada en el estrecho entre Sicilia y África como requiere el pedido.
+[19:52:54]   gemini/gemini-2.5-pro: no sirvió (estado 404, 0 s) This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https:/
+[19:53:22] Corrección escrita por gemini/gemini-3.6-flash (28 s)
+[19:53:31] Vuelta 2: 0 errores, 0 problemas técnicos, 1.71 s/cuadro
+[19:53:34] render 0/150 cuadros (2 s)
+[19:54:55] render 60/150 cuadros (83 s)
+[19:56:23] render 120/150 cuadros (171 s)
+[19:57:09] Render completo: 150 cuadros en 3.6 min (5.000 s de video)
+[19:57:09] Lista
