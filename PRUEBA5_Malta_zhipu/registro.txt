@@ -1,0 +1,5 @@
+[19:48:27] Animación PRUEBA5_Malta_zhipu: 5.00 s, 150 cuadros
+[19:48:28]   zhipu/glm-5.3-flashx-legal: no sirvió (estado 429, 0 s) Insufficient balance or no resource package. Please recharge.
+[19:48:28]   zhipu/glm-5.3-flashx: no sirvió (estado 429, 0 s) Insufficient balance or no resource package. Please recharge.
+[19:48:28]   zhipu/glm-5.3-flash: no sirvió (estado 429, 0 s) Insufficient balance or no resource package. Please recharge.
+[19:48:28] ERROR: Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.
