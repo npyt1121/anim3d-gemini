@@ -27,6 +27,9 @@ const REGLAS = fs.readFileSync(path.join(AQUI, 'REGLAS.md'), 'utf8');
 const fuente = fs.readdirSync(DIR).find((f) => /^fuente\.(ttf|otf|woff2?)$/i.test(f)) || '';
 const ANCHO = datos.ancho || 1920, ALTO = datos.alto || 1080, FPS = datos.fps || 30, DUR = Number(datos.duracion);
 const N = Math.round(DUR * FPS);
+// para_claude.txt = el código lo escribe Claude en la nube (a ciegas): acá solo se arreglan errores técnicos (sin
+// tocar el diseño) y la revisión visual queda anotada en registro.txt, sin corregir nada.
+const DE_CLAUDE = fs.existsSync(path.join(DIR, 'para_claude.txt'));
 const registro = [];
 const log = (s) => { const l = `[${new Date().toISOString().slice(11, 19)}] ${s}`; console.log(l); registro.push(l); };
 const guardarRegistro = () => fs.writeFileSync(path.join(DIR, 'registro.txt'), registro.join('\n') + '\n');
@@ -144,7 +147,9 @@ async function corregir(codigo, problemas, imgs = []) {
   const texto = `${textoPedido()}\n\nCÓDIGO ACTUAL de escena.js:\n\`\`\`javascript\n${codigo}\`\`\`\n\n` +
     `PROBLEMAS A CORREGIR:\n${problemas.map((p) => '- ' + p).join('\n')}\n\n` +
     (imgs.length ? `Te adjunto cuadros de la versión actual (en orden: ${imgs.map((i) => i.t.toFixed(1) + ' s').join(', ')}).\n` : '') +
-    'Corregí esos problemas sin romper lo que está bien. Devolvé el archivo escena.js COMPLETO.';
+    (DE_CLAUDE ? 'Este código lo escribió otro modelo con mucho cuidado: corregí SOLO esos errores técnicos, con el cambio ' +
+      'mínimo, sin cambiar la escena, la cámara, los tiempos ni los rótulos. ' : 'Corregí esos problemas sin romper lo que está bien. ') +
+    'Devolvé el archivo escena.js COMPLETO.';
   const r = await preguntar(REGLAS, texto, imgs.map((i) => i.b64));
   if (!r) return null;
   log(`Corrección escrita por ${r.modelo}`);
@@ -188,8 +193,12 @@ async function renderCompleto() {
 
 // ── ciclo ──
 try {
-  log(`Animación ${nombre}: ${DUR.toFixed(2)} s, ${N} cuadros`);
+  log(`Animación ${nombre}: ${DUR.toFixed(2)} s, ${N} cuadros${DE_CLAUDE ? ' (código de Claude)' : ''}`);
   let codigo = fs.existsSync(path.join(DIR, 'escena.js')) ? fs.readFileSync(path.join(DIR, 'escena.js'), 'utf8') : null;
+  if (!codigo && DE_CLAUDE) {        // todavía no lo escribió Claude: nada que hacer (no es un error)
+    log('Falta el escena.js de Claude: se renderiza cuando lo suba');
+    await navegador.close(); servidor.close(); process.exit(0);
+  }
   if (codigo) log('Ya había un escena.js: se parte de ese');
   else codigo = await escribirPrimera();
   if (!codigo) fallar('Ninguna IA gratis respondió (Gemini y OpenRouter sin cupo o sin clave). Ver registro.txt.');
@@ -206,6 +215,10 @@ try {
       ultimoBueno = codigo;
       if (revisiones >= REVISIONES_MAX) break;
       const rv = await revisar(p.imgs);
+      if (DE_CLAUDE) {                 // la de Claude no se rediseña: lo que vio el revisor queda en el registro
+        if (!rv.ok) log('Código de Claude: no se corrige por lo visual (queda anotado arriba para el informe)');
+        break;
+      }
       if (rv.ok) break;
       revisiones++;
       problemas = rv.problemas;

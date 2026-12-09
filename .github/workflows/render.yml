@@ -5,7 +5,7 @@ name: render
 on:
   push:
     branches: [main]
-    paths: ['**/pedido.json']
+    paths: ['**/pedido.json', '**/escena.js']
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,9 @@ jobs:
           c = [d for d in sorted(os.listdir('.'))
                if os.path.isfile(os.path.join(d, 'pedido.json'))
                and not os.path.exists(os.path.join(d, 'listo.txt'))
-               and not os.path.exists(os.path.join(d, 'error.txt'))]
+               and not os.path.exists(os.path.join(d, 'error.txt'))
+               # las de Claude, recién cuando Claude subió su escena.js
+               and (not os.path.exists(os.path.join(d, 'para_claude.txt')) or os.path.exists(os.path.join(d, 'escena.js')))]
           print('carpetas=' + json.dumps(c))
           EOF
 
@@ -53,7 +55,8 @@ jobs:
         id: ver
         run: |
           git pull -q --rebase origin main || true
-          if [ -f "$CARPETA/listo.txt" ] || [ -f "$CARPETA/error.txt" ] || [ ! -f "$CARPETA/pedido.json" ]; then
+          if [ -f "$CARPETA/listo.txt" ] || [ -f "$CARPETA/error.txt" ] || [ ! -f "$CARPETA/pedido.json" ] \
+             || { [ -f "$CARPETA/para_claude.txt" ] && [ ! -f "$CARPETA/escena.js" ]; }; then
             echo "hecho=1" >> "$GITHUB_OUTPUT"
           fi
 
