@@ -1,0 +1,20 @@
+[19:48:17] Animación PRUEBA5_Malta_nvidia: 5.00 s, 150 cuadros
+[19:50:43] Código escrito por nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b (146 s)
+[19:50:50] Vuelta 1: 0 errores, 0 problemas técnicos, 1.73 s/cuadro
+[19:50:50]   gemini/gemini-3.1-pro-preview-customtools: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[19:50:50]   gemini/gemini-3.1-pro-preview: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[19:50:51]   gemini/gemini-2.5-pro: no sirvió (estado 404, 0 s) This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https:/
+[19:54:51]   gemini/gemini-3.8-flash: no sirvió (estado 408, 240 s) sin respuesta en 240 s
+[19:56:02]   gemini/gemini-3.7-flash: no sirvió (estado 503, 72 s) This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+[19:56:15]   gemini/gemini-3.7-flash: no sirvió (estado 503, 5 s) This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+[19:56:21] Revisión visual (gemini/gemini-3.6-flash): problemas: En todos los cuadros (0.3 s a 4.6 s): La escena no tiene materiales ni el terreno 3D realista solicitado; se ven figuras geométricas blancas y un plano azul plano sobre fondo negro. Se debe construir una escena 3D realista con el mapa/terreno del Mediterráneo central (Sicilia, Malta y el norte de África) y agua con textura. | En los cuadros 3.8 s y 4.6 s: La escena se ve vacía (solo fondo azul plano) y no se muestran las masas terrestres de Sicilia ni del norte de África. | En el cuadro 4.6 s: El rótulo '≈ 140 km' está cortado sobre el borde izquierdo de la pantalla. Moverlo hacia el centro para que quede totalmente dentro de cuadro.
+[20:00:07] Corrección escrita por nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b (227 s)
+[20:00:08] Vuelta 2: 1 errores, 0 problemas técnicos, 0.00 s/cuadro
+[20:00:08]   · Al ejecutar crear(ctx): page.evaluate: SyntaxError: Unexpected end of input
+[20:01:27] Corrección escrita por nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b (80 s)
+[20:01:33] Vuelta 3: 0 errores, 0 problemas técnicos, 1.24 s/cuadro
+[20:01:35] render 0/150 cuadros (1 s)
+[20:02:16] render 60/150 cuadros (42 s)
+[20:03:10] render 120/150 cuadros (96 s)
+[20:03:45] Render completo: 150 cuadros en 2.2 min (5.000 s de video)
+[20:03:45] Lista
