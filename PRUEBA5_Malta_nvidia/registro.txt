@@ -1,2 +1,0 @@
-[19:35:33] Animación PRUEBA5_Malta_nvidia: 5.00 s, 150 cuadros
-[19:35:33] ERROR: Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.
