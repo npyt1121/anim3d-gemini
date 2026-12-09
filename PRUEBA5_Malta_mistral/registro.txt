@@ -1,0 +1,2 @@
+[19:35:41] Animación PRUEBA5_Malta_mistral: 5.00 s, 150 cuadros
+[19:35:41] ERROR: Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.
