@@ -1,0 +1,20 @@
+[16:57:52] Animación PRUEBA_Malta_esc0032_gemini: 10.83 s, 325 cuadros
+[16:59:30] Código escrito por gemini/gemini-3.8-flash
+[16:59:39] Vuelta 1: 0 errores, 0 problemas técnicos, 1.87 s/cuadro
+[17:04:56] Revisión visual (gemini/gemini-3.8-flash): problemas: Las masas de tierra (Sicilia, África y Malta) son polígonos geométricos toscos y de color plano sin textura ni relieve realista, pareciendo piezas de cartón en lugar de geografía real. | En 10.4 s el rótulo en el borde izquierdo está cortado ('...EAN'); reubicarlo o ajustar la cámara para que entre completo dentro del cuadro. | En el agua se ven costuras y líneas de cuadrícula marcadas por el mapeo/tiling de la textura del mar a lo largo de toda la animación.
+[17:14:04] Corrección escrita por gemini/gemini-3.7-flash
+[17:14:13] Vuelta 2: 0 errores, 0 problemas técnicos, 1.85 s/cuadro
+[17:15:40] Revisión visual (gemini/gemini-3.8-flash): problemas: En 10.4 s el rótulo 'EASTERN MEDITERRANEAN' está cortado por el borde inferior derecho de la pantalla; moverlo hacia adentro para que no quede truncado. | En 5.9 s, 8.1 s y 10.4 s el rótulo 'NORTH AFRICA' queda flotando sobre agua vacía porque la masa terrestre de África quedó fuera de cuadro al encuadrar; reencuadrar o fijar el rótulo sobre la tierra visible. | Desde 1.9 s en adelante, el rótulo 'MALTA' (y en 8.1 s/10.4 s la línea de ruta) tapa por completo la isla; desplazar el cartel hacia un lado con una línea conectora para dejar ver la isla. | En todos los cuadros se notan marcadas líneas de costura y cuadrícula en la superficie del agua; corregir el mapeo o la unión de planos del mar para que no se vean las divisiones en baldosas.
+[17:28:18] Corrección escrita por gemini/gemini-3.6-flash
+[17:28:27] Vuelta 3: 0 errores, 0 problemas técnicos, 1.85 s/cuadro
+[17:32:28] Revisión visual (gemini/gemini-3.8-flash): problemas: En 10.4 s, el rótulo 'EASTERN MEDITERRANEAN' en la esquina inferior derecha queda cortado por el borde de la pantalla; hay que desplazarlo hacia la izquierda para que se lea completo. | En todos los cuadros (0.3 s a 10.4 s), se ven claramente líneas de corte o costuras en cruz entre los bloques de agua con reflejos discontinuos; hay que unir la superficie del mar en una malla continua sin juntas visibles. | En 8.1 s y 10.4 s, la ruta marítima roja pasa de largo muy al norte de Malta en vez de pasar tocando o conectando la isla, como exige el pedido ('pasa justo por Malta').
+[17:40:43] Corrección escrita por gemini/gemini-3.7-flash
+[17:40:51] Vuelta 4: 0 errores, 0 problemas técnicos, 1.65 s/cuadro
+[17:40:53] render 0/325 cuadros (2 s)
+[17:41:52] render 60/325 cuadros (61 s)
+[17:42:52] render 120/325 cuadros (121 s)
+[17:43:57] render 180/325 cuadros (186 s)
+[17:45:03] render 240/325 cuadros (252 s)
+[17:46:06] render 300/325 cuadros (315 s)
+[17:46:33] Render completo: 325 cuadros en 5.7 min (10.833 s de video)
+[17:46:33] Lista
