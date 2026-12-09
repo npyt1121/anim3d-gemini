@@ -1,5 +1,0 @@
-[22:32:15] Animación PRUEBA5_Malta_nvidia: 5.00 s, 150 cuadros
-[22:32:15]   nvidia: 23 modelos disponibles: bigcode/starcoder2-15b, fastino/gliner2-pii, google/gemma-3-12b-it, google/gemma-3-4b-it, minimaxai/minimax-m3.1-flash, mistralai/mistral-large-4-1t-a52b, moonshotai/kimi-k3.1-pro, nvidia/ai-synthetic-video-detector, nvidia/cosmos-reason2-8b, nvidia/ising-calibration-1.5-31b, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, nvidia/nemotron-3-ultra-550b-a55b, nvidia/nemotron-3.5-bolt-e4b, nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3.5-super-vl-120b-a12b, nvidia/nvclip, nvidia/riva-translate-4b-instruct-v2, perplexity-ai/pplx-decider-v1.3, poolside/laguna-xs-2.1, stepfun-ai/step-5-preview, thinkingmachines/inkling-2-mini, thinkingmachines/inkling-2-small, z-ai/glm-5.3-flash
-[22:36:15]   nvidia/moonshotai/kimi-k3.1-pro: no sirvió (estado 408, 240 s) sin respuesta en 240 s
-[22:40:15]   nvidia/z-ai/glm-5.3-flash: no sirvió (estado 408, 240 s) sin respuesta en 240 s
-[22:40:15] ERROR: Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.

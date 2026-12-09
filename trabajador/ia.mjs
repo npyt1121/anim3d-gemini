@@ -30,12 +30,14 @@ const SERVICIOS = {
 
 // Niveles para ESCRIBIR código, de mayor a menor calidad (estimada). Cada nivel = un servicio + qué modelos sirven.
 const NIVELES = [
-  { nombre: 'nvidia-top', servicio: 'nvidia', grandes: true, modelos: [/qwen.*coder/i, /deepseek/i, /kimi/i, /glm-?[4-9]/i, /minimax/i, /qwen-?3/i] },
+  { nombre: 'nvidia-top', servicio: 'nvidia', grandes: true, lento: true,
+    modelos: [/kimi/i, /qwen.*coder/i, /deepseek/i, /glm-?[4-9]/i, /mistral-large/i, /nemotron.*ultra/i, /minimax/i, /step-\d/i, /qwen-?3/i] },
   { nombre: 'gemini-pro', servicio: 'gemini', modelos: [/-pro/] },
-  { nombre: 'groq-top', servicio: 'groq', grandes: true, modelos: [/kimi/i, /qwen.*coder/i, /deepseek/i, /qwen-?3/i, /gpt-oss-120b/i] },
   { nombre: 'cerebras', servicio: 'cerebras', modelos: [/qwen-?3-coder/i, /qwen-?3-235/i, /glm/i, /gpt-oss-120b/i, /llama-?4|llama-3\.3-70b/i] },
   { nombre: 'openrouter-top', servicio: 'openrouter', modelos: [/qwen3-coder/i, /deepseek.*(v3|chat|r1)/i, /kimi-k2/i] },
   { nombre: 'gemini-flash', servicio: 'gemini', modelos: [/-flash/] },
+  // Groq (prueba 09/12): solo tenía gpt-oss-120b y dejó escenas vacías; queda de último recurso
+  { nombre: 'groq-top', servicio: 'groq', grandes: true, modelos: [/kimi/i, /qwen.*coder/i, /deepseek/i, /qwen-?3/i, /gpt-oss-120b/i] },
   { nombre: 'zhipu', servicio: 'zhipu', modelos: [/glm.*flash/i] },          // solo los gratis (flash)
   { nombre: 'mistral', servicio: 'mistral', modelos: [/devstral/i, /codestral/i, /mistral-large/i, /mistral-medium/i] },
   { nombre: 'nvidia-resto', servicio: 'nvidia', modelos: [/llama-3\.[13]-(70|405)b|llama-4|nemotron.*(super|ultra)/i] },
@@ -112,7 +114,7 @@ async function modelosDeNivel(nv) {
 }
 
 // ── llamadas ──
-async function llamar(servicio, modelo, sistema, texto, imagenes) {
+async function llamar(servicio, modelo, sistema, texto, imagenes, espera = ESPERA_MAX_RESPUESTA) {
   const sv = SERVICIOS[servicio];
   if (sv.tipo === 'gemini') {
     const partes = [{ text: texto }, ...imagenes.map((b) => ({ inline_data: { mime_type: 'image/jpeg', data: b } }))];
@@ -133,7 +135,7 @@ async function llamar(servicio, modelo, sistema, texto, imagenes) {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${clave(servicio)}`, 'X-Title': 'anim3d-gemini' },
     body: JSON.stringify({ model: modelo, temperature: 0.4, max_tokens: servicio === 'groq' || servicio === 'cerebras' ? 16000 : 24000,
       messages: [{ role: 'system', content: sistema }, { role: 'user', content: contenido }] }),
-  });
+  }, espera);
   const c = r.j?.choices?.[0]?.message?.content;
   r.salida = (Array.isArray(c) ? c.map((x) => x.text || '').join('') : c || '').replace(/<think>[\s\S]*?<\/think>/g, '');
   r.msg = r.j?.error?.message || (typeof r.j?.error === 'string' ? r.j.error : r.j?.detail);
@@ -163,7 +165,8 @@ export async function preguntar(sistema, texto, imagenes = [], { solo = [] } = {
       if (agotados.has(id)) continue;
       for (let intento = 0; intento < 3; intento++) {
         const t0 = Date.now();
-        const r = await llamar(nv.servicio, m, sistema, texto, imagenes);
+        // los modelos grandes gratis (NVIDIA) escriben lento: hasta 10 min para escribir el código
+        const r = await llamar(nv.servicio, m, sistema, texto, imagenes, nv.lento ? 600000 : ESPERA_MAX_RESPUESTA);
         const seg = (Date.now() - t0) / 1000;
         if (r.estado === 200 && r.salida.trim()) return { texto: r.salida, modelo: id, segundos: seg };
         const msg = String(r.msg || r.texto || '').replace(/\s+/g, ' ').slice(0, 220);
