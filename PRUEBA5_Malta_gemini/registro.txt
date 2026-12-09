@@ -1,0 +1,9 @@
+[19:35:33] Animación PRUEBA5_Malta_gemini: 5.00 s, 150 cuadros
+[19:35:34]   gemini/gemini-3.1-pro-preview-customtools: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[19:35:34]   gemini/gemini-3.1-pro-preview: no sirvió (estado 429, 0 s) You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.d
+[19:35:34]   gemini/gemini-2.5-pro: no sirvió (estado 404, 0 s) This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https:/
+[19:35:39]   gemini/gemini-3.8-flash: no sirvió (estado 503, 5 s) This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+[19:39:47]   gemini/gemini-3.8-flash: no sirvió (estado 408, 240 s) sin respuesta en 240 s
+[19:39:50]   gemini/gemini-3.7-flash: no sirvió (estado 503, 3 s) This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
+[19:43:36] Código escrito por gemini/gemini-3.7-flash (218 s)
+[19:43:37] ERROR: Falló el trabajador: .for is not iterable
