@@ -1,0 +1,2 @@
+[19:45:49] Animación PRUEBA5_Malta_zhipu: 5.00 s, 150 cuadros
+[19:45:49] ERROR: Ninguna IA gratis respondió (todas sin cupo o sin clave). Ver registro.txt.
