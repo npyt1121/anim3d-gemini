@@ -30,9 +30,9 @@ const SERVICIOS = {
 
 // Niveles para ESCRIBIR código, de mayor a menor calidad (estimada). Cada nivel = un servicio + qué modelos sirven.
 const NIVELES = [
-  { nombre: 'nvidia-top', servicio: 'nvidia', modelos: [/qwen3-coder-480b/i, /deepseek-v3\.[1-9]|deepseek-v[4-9]/i, /kimi-k2/i, /qwen3-coder/i, /deepseek/i] },
+  { nombre: 'nvidia-top', servicio: 'nvidia', grandes: true, modelos: [/qwen.*coder/i, /deepseek/i, /kimi/i, /glm-?[4-9]/i, /minimax/i, /qwen-?3/i] },
   { nombre: 'gemini-pro', servicio: 'gemini', modelos: [/-pro/] },
-  { nombre: 'groq-top', servicio: 'groq', modelos: [/kimi-k2/i, /qwen3-coder|qwen-?3-?235/i, /gpt-oss-120b/i] },
+  { nombre: 'groq-top', servicio: 'groq', grandes: true, modelos: [/kimi/i, /qwen.*coder/i, /deepseek/i, /qwen-?3/i, /gpt-oss-120b/i] },
   { nombre: 'cerebras', servicio: 'cerebras', modelos: [/qwen-?3-coder/i, /qwen-?3-235/i, /glm/i, /gpt-oss-120b/i, /llama-?4|llama-3\.3-70b/i] },
   { nombre: 'openrouter-top', servicio: 'openrouter', modelos: [/qwen3-coder/i, /deepseek.*(v3|chat|r1)/i, /kimi-k2/i] },
   { nombre: 'gemini-flash', servicio: 'gemini', modelos: [/-flash/] },
@@ -90,6 +90,7 @@ async function modelosDe(s) {
     lista = lista.filter((id) => !/embed|rerank|whisper|tts|guard|safety|moderation|reward|retriev|parse|ocr/i.test(id));
   }
   if (!lista.length && sv.fijos) lista = [...sv.fijos, ...(sv.fijosVision || [])];
+  registrar(`  ${s}: ${lista.length} modelos disponibles${lista.length ? ': ' + lista.slice(0, 60).join(', ') : ''}`);
   _modelos[s] = lista;
   return lista;
 }
@@ -100,6 +101,8 @@ async function modelosDeNivel(nv) {
   let lista = await modelosDe(nv.servicio);
   const sv = SERVICIOS[nv.servicio];
   if (nv.vision) lista = [...new Set([...lista.filter((m) => /\dv/i.test(m)), ...(sv.fijosVision || [])])];
+  // niveles "grandes": fuera los modelos chicos o recortados (distill, 7b, 32b, mini…) y los de visión
+  if (nv.grandes) lista = lista.filter((m) => !/distill|mini|nano|small|tiny|lite|vl\b|-vl-|vision|(?<![a\d])([1-9]|[1-6]\d)b\b/i.test(m));
   const out = [];
   for (const re of nv.modelos) {
     const ms = lista.filter((m) => re.test(m) && !out.includes(m)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
