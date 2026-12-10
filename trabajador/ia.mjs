@@ -13,6 +13,7 @@ let registrar = (s) => console.log(s);
 export function alRegistrar(fn) { registrar = fn; }
 
 const ESPERA_MAX_RESPUESTA = 240000;   // una IA que tarda más de 4 min en contestar se deja y se pasa a la siguiente
+const nivelesLentos = new Set();        // niveles donde un modelo no contestó a tiempo
 const agotados = new Set();             // "servicio/modelo" que dijeron "sin cupo" en esta corrida
 
 // ── servicios (todos con la API estilo OpenAI salvo Gemini) ──
@@ -30,12 +31,13 @@ const SERVICIOS = {
 
 // Niveles para ESCRIBIR código, de mayor a menor calidad (estimada). Cada nivel = un servicio + qué modelos sirven.
 const NIVELES = [
+  // prueba 09/12: Gemini Flash fue la única usable; NVIDIA grande no contestó a tiempo
+  { nombre: 'gemini-flash', servicio: 'gemini', modelos: [/-flash/] },
   { nombre: 'nvidia-top', servicio: 'nvidia', grandes: true, lento: true,
     modelos: [/kimi/i, /qwen.*coder/i, /deepseek/i, /glm-?[4-9]/i, /mistral-large/i, /nemotron.*ultra/i, /minimax/i, /step-\d/i, /qwen-?3/i] },
   { nombre: 'gemini-pro', servicio: 'gemini', modelos: [/-pro/] },
   { nombre: 'cerebras', servicio: 'cerebras', modelos: [/qwen-?3-coder/i, /qwen-?3-235/i, /glm/i, /gpt-oss-120b/i, /llama-?4|llama-3\.3-70b/i] },
   { nombre: 'openrouter-top', servicio: 'openrouter', modelos: [/qwen3-coder/i, /deepseek.*(v3|chat|r1)/i, /kimi-k2/i] },
-  { nombre: 'gemini-flash', servicio: 'gemini', modelos: [/-flash/] },
   // Groq (prueba 09/12): solo tenía gpt-oss-120b y dejó escenas vacías; queda de último recurso
   { nombre: 'groq-top', servicio: 'groq', grandes: true, modelos: [/kimi/i, /qwen.*coder/i, /deepseek/i, /qwen-?3/i, /gpt-oss-120b/i] },
   { nombre: 'zhipu', servicio: 'zhipu', modelos: [/glm.*flash/i] },          // solo los gratis (flash)
@@ -160,7 +162,9 @@ function niveles(lista, extra = []) {
 export async function preguntar(sistema, texto, imagenes = [], { solo = [] } = {}) {
   const lista = niveles(imagenes.length ? NIVELES_VISION : NIVELES, imagenes.length ? [] : solo);
   for (const nv of lista) {
+    if (nivelesLentos.has(nv.nombre)) continue;
     for (const m of await modelosDeNivel(nv)) {
+      if (nivelesLentos.has(nv.nombre)) break;
       const id = `${nv.servicio}/${m}`;
       if (agotados.has(id)) continue;
       for (let intento = 0; intento < 3; intento++) {
@@ -180,7 +184,7 @@ export async function preguntar(sistema, texto, imagenes = [], { solo = [] } = {
         }
         if ((r.estado >= 500 || r.estado === 0) && intento < 1) { await dormir(8000); continue; }
         if (r.estado === 200 && intento < 1) continue;     // respondió vacío: un intento más
-        if (r.estado === 408) agotados.add(id);             // muy lenta: no se le vuelve a pedir en esta corrida
+        if (r.estado === 408) { agotados.add(id); if (nv.lento) nivelesLentos.add(nv.nombre); } // muy lenta: ese nivel no se usa más en esta corrida
         break;                                              // 400/401/403/404 u otro: siguiente modelo
       }
     }
