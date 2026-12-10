@@ -1,0 +1,1 @@
+El trabajador se cortó sin terminar (ver el registro de GitHub Actions, run 48424876041).
