@@ -44,6 +44,8 @@ const NIVELES = [
   { nombre: 'mistral', servicio: 'mistral', modelos: [/devstral/i, /codestral/i, /mistral-large/i, /mistral-medium/i] },
   { nombre: 'nvidia-resto', servicio: 'nvidia', modelos: [/llama-3\.[13]-(70|405)b|llama-4|nemotron.*(super|ultra)/i] },
   { nombre: 'openrouter-resto', servicio: 'openrouter', modelos: [/glm|gpt-oss|qwen|llama/i] },
+  // solo para probarlo aparte (ia.txt = "nemotron-ultra"); al final para no cambiar el orden normal
+  { nombre: 'nemotron-ultra', servicio: 'nvidia', lento: true, modelos: [/nemotron-3-ultra/i, /nemotron.*ultra/i] },
 ];
 // Niveles para REVISAR cuadros (tienen que ver imágenes), de mayor a menor calidad.
 const NIVELES_VISION = [
